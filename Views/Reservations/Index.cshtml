@@ -12,22 +12,35 @@
 </section>
 
 <section class="section container">
+    @if (TempData["Message"] is string message)
+    {
+        <div class="flash-message">@message</div>
+    }
     <div class="table-wrap">
         <table class="reservation-table">
-            <thead><tr><th>Misafir</th><th>Tarih ve Saat</th><th>Kişi</th><th>Tercih</th><th>Durum</th></tr></thead>
+            <thead><tr><th>#</th><th>Misafir</th><th>Tarih ve Saat</th><th>Kişi</th><th>Tercih</th><th>Durum</th><th>İşlemler</th></tr></thead>
             <tbody>
                 @foreach (var reservation in Model)
                 {
                     <tr class="@(reservation.Id == newReservationId ? "is-new" : "")">
+                        <td class="row-id">@reservation.Id</td>
                         <td><strong>@reservation.CustomerName</strong><small>@reservation.Phone</small></td>
                         <td>@reservation.ReservationDate.ToString("dd MMMM yyyy, HH:mm", new System.Globalization.CultureInfo("tr-TR"))</td>
                         <td>@reservation.GuestCount kişi</td>
                         <td>@reservation.SeatingArea @if (reservation.IsSpecialOccasion) { <span class="badge">Özel gün</span> } @if (!string.IsNullOrWhiteSpace(reservation.Note)) { <small class="table-cell-note">@reservation.Note</small> }</td>
-                        <td><span class="status @(reservation.Status == "Onaylandı" ? "confirmed" : "pending")">@reservation.Status</span></td>
+                        <td><span class="status @(reservation.Status switch { "Onaylandı" => "confirmed", "İptal Edildi" => "cancelled", _ => "pending" })">@reservation.Status</span></td>
+                        <td class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@reservation.Id">Düzenle</a>
+                            <a class="danger" asp-action="Delete" asp-route-id="@reservation.Id">Sil</a>
+                        </td>
                     </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="muted">Henüz rezervasyon yok.</td></tr>
                 }
             </tbody>
         </table>
     </div>
-    <p class="muted table-note">“Masa Ayır” formundan gönderilen her talep bu tabloya anında eklenir. Veriler uygulama çalıştığı sürece bellekte tutulur.</p>
+    <p class="muted table-note">Ekleme, düzenleme ve silme işlemleri Entity Framework Core ile doğrudan SQLite veritabanına (ahenk.db) yazılır; uygulama kapansa da veriler korunur.</p>
 </section>

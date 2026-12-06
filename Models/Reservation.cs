@@ -35,7 +35,10 @@ public class Reservation
     [StringLength(250, ErrorMessage = "Not en fazla 250 karakter olabilir.")]
     public string? Note { get; set; }
 
+    [Display(Name = "Durum")]
     public string Status { get; set; } = "Bekliyor";
 
     public static readonly IReadOnlyList<string> SeatingAreas = new[] { "Salon", "Teras", "Şef Masası", "Özel Oda" };
+
+    public static readonly IReadOnlyList<string> Statuses = new[] { "Bekliyor", "Onaylandı", "İptal Edildi" };
 }

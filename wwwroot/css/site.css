@@ -233,6 +233,13 @@ em { color: #d2af79; font-weight: 600; }
 .success-card .reservation-card { margin: 26px 0 10px; padding: 18px; background: var(--ivory); border: 0; }
 .related-section { padding-top: 0; }
 .reservation-table tr.is-new td { background: #f7ecd1; }
+.status.cancelled { color: #8a2f2f; background: #f6e0e0; }
+.reservation-table .row-id { color: var(--muted); font-size: 12px; }
+.row-actions { white-space: nowrap; }
+.row-actions a { margin-right: 14px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid currentColor; }
+.row-actions a.danger { color: #8a2f2f; }
+.button.button-danger { background: #8a2f2f; border-color: #8a2f2f; }
+.flash-message { margin-bottom: 20px; padding: 14px 18px; background: #e3f1e7; color: #2e6643; font-weight: 700; }
 .reservation-table .badge { margin-left: 6px; }
 .table-cell-note { display: block; margin-top: 4px; font-style: italic; }
 .field.field-check { display: flex; align-items: center; gap: 12px; }

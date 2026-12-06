@@ -1,0 +1,17 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Rezervasyonu Sil";
+}
+
+<section class="success-section">
+    <div class="success-card">
+        <span class="eyebrow">Kayıt #@Model.Id</span>
+        <h1>Bu rezervasyon silinsin mi?</h1>
+        <p>Onayladığınızda kayıt veritabanından kalıcı olarak kaldırılır.</p>
+        <partial name="_ReservationCard" model="Model" />
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="hero-actions centered">
+            <button type="submit" class="button button-danger">Evet, Sil</button>
+            <a class="text-link" asp-action="Index">Vazgeç</a>
+        </form>
+    </div>
+</section>

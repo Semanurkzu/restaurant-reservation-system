@@ -57,4 +57,70 @@ public class ReservationsController : Controller
         var reservation = _store.Find(id);
         return reservation is null ? RedirectToAction(nameof(Index)) : View(reservation);
     }
+
+    // GÜNCELLEME: mevcut kaydı formda göster
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var reservation = _store.Find(id);
+        return reservation is null ? NotFound() : View(reservation);
+    }
+
+    // GÜNCELLEME: değişiklikleri veritabanına yaz (UPDATE)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit(int id, Reservation reservation)
+    {
+        if (id != reservation.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!string.IsNullOrEmpty(reservation.SeatingArea) && !Reservation.SeatingAreas.Contains(reservation.SeatingArea))
+        {
+            ModelState.AddModelError(nameof(reservation.SeatingArea), "Geçerli bir oturma tercihi seçiniz.");
+        }
+
+        if (!Reservation.Statuses.Contains(reservation.Status))
+        {
+            ModelState.AddModelError(nameof(reservation.Status), "Geçerli bir durum seçiniz.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(reservation);
+        }
+
+        if (!_store.Update(reservation))
+        {
+            return NotFound();
+        }
+
+        TempData["Message"] = $"{reservation.CustomerName} adlı rezervasyon güncellendi.";
+        TempData["NewReservationId"] = reservation.Id;
+        return RedirectToAction(nameof(Index));
+    }
+
+    // SİLME: onay sayfası
+    [HttpGet]
+    public IActionResult Delete(int id)
+    {
+        var reservation = _store.Find(id);
+        return reservation is null ? NotFound() : View(reservation);
+    }
+
+    // SİLME: kaydı veritabanından kaldır (DELETE)
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public IActionResult DeleteConfirmed(int id)
+    {
+        var reservation = _store.Find(id);
+        if (reservation is null || !_store.Delete(id))
+        {
+            return NotFound();
+        }
+
+        TempData["Message"] = $"{reservation.CustomerName} adlı rezervasyon silindi.";
+        return RedirectToAction(nameof(Index));
+    }
 }
