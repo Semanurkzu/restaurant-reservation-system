@@ -12,3 +12,6 @@ obj/
 appsettings.Development.json
 .keys/
 tempCodeRunnerFile.cs
+ahenk.db
+ahenk.db-shm
+ahenk.db-wal

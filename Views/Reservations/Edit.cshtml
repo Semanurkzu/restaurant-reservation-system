@@ -1,0 +1,65 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Rezervasyonu Düzenle";
+    var guestOptions = Enumerable.Range(1, 12).Select(i => new SelectListItem($"{i} kişi", i.ToString()));
+    var seatingOptions = new SelectList(Reservation.SeatingAreas);
+    var statusOptions = new SelectList(Reservation.Statuses);
+}
+
+<section class="form-section">
+    <div class="container form-grid">
+        <div class="form-intro">
+            <span class="eyebrow">Kayıt #@Model.Id</span>
+            <h1>Rezervasyonu düzenle</h1>
+            <p>Yaptığınız değişiklikler kaydedildiğinde doğrudan veritabanındaki kayıt güncellenir.</p>
+        </div>
+        @using (Html.BeginForm("Edit", "Reservations", new { id = Model.Id }, FormMethod.Post, true, new { @class = "reservation-form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+            @Html.ValidationSummary(true, "", new { @class = "validation-summary" })
+
+            <div class="field full">
+                @Html.LabelFor(m => m.CustomerName)
+                @Html.TextBoxFor(m => m.CustomerName)
+                @Html.ValidationMessageFor(m => m.CustomerName)
+            </div>
+            <div class="field full">
+                @Html.LabelFor(m => m.Phone)
+                @Html.TextBoxFor(m => m.Phone, new { type = "tel" })
+                @Html.ValidationMessageFor(m => m.Phone)
+            </div>
+            <div class="field">
+                @Html.LabelFor(m => m.ReservationDate)
+                @Html.TextBoxFor(m => m.ReservationDate, "{0:yyyy-MM-ddTHH:mm}", new { type = "datetime-local" })
+                @Html.ValidationMessageFor(m => m.ReservationDate)
+            </div>
+            <div class="field">
+                @Html.LabelFor(m => m.GuestCount)
+                @Html.DropDownListFor(m => m.GuestCount, guestOptions)
+                @Html.ValidationMessageFor(m => m.GuestCount)
+            </div>
+            <div class="field">
+                @Html.LabelFor(m => m.SeatingArea)
+                @Html.DropDownListFor(m => m.SeatingArea, seatingOptions, "Oturma alanı seçiniz")
+                @Html.ValidationMessageFor(m => m.SeatingArea)
+            </div>
+            <div class="field">
+                @Html.LabelFor(m => m.Status)
+                @Html.DropDownListFor(m => m.Status, statusOptions)
+                @Html.ValidationMessageFor(m => m.Status)
+            </div>
+            <div class="field full field-check">
+                @Html.CheckBoxFor(m => m.IsSpecialOccasion)
+                @Html.LabelFor(m => m.IsSpecialOccasion)
+            </div>
+            <div class="field full">
+                @Html.LabelFor(m => m.Note)
+                @Html.TextAreaFor(m => m.Note, 4, 0, null)
+                @Html.ValidationMessageFor(m => m.Note)
+            </div>
+            <button class="button full" type="submit">Değişiklikleri Kaydet</button>
+            <a class="text-link" asp-action="Index">Vazgeç ve listeye dön</a>
+        }
+    </div>
+</section>

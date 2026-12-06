@@ -24,10 +24,23 @@
 - [x] **PartialView:** `_ReservationCard`, rezervasyon özet kartıdır. ViewComponent içinde ve başarı sayfasında (`Reservations/Success`) kullanılır.
 - [x] **PartialView:** `_MenuLine`, menü satırıdır. Menü listesinde (`Menu/Index`) ve detay sayfasının "Bunları da beğenebilirsiniz" bölümünde (`Menu/Details`) kullanılır.
 - [x] **HtmlHelpers ile form:** Rezervasyon formu `Html.BeginForm`, `LabelFor`, `TextBoxFor`, `DropDownListFor`, `CheckBoxFor`, `TextAreaFor`, `ValidationMessageFor` ve `AntiForgeryToken` ile oluşturuldu.
-- [x] **Sayfalar arası veri:** Formdan girilen rezervasyon, singleton `ReservationStore` servisine kaydedilir ve hemen şu sayfalarda görünür:
+- [x] **Sayfalar arası veri:** Formdan girilen rezervasyon, `ReservationStore` servisi aracılığıyla veritabanına kaydedilir ve hemen şu sayfalarda görünür:
   - Başarı sayfası
   - Rezervasyon listesi (yeni kayıt vurgulanır)
   - Ana sayfadaki ViewComponent
+
+## Üçüncü hafta gereksinimleri (Veritabanı CRUD)
+
+- [x] **Veritabanı:** Entity Framework Core + SQLite. Veriler proje klasöründeki `ahenk.db` dosyasında tutulur; uygulama ilk açılışta tabloyu ve örnek kayıtları otomatik oluşturur.
+- [x] **Ekleme (INSERT):** `Masa Ayır` formu → `ReservationsController.Create`
+- [x] **Güncelleme (UPDATE):** Rezervasyonlar tablosunda `Düzenle` → `ReservationsController.Edit` (durum, kişi sayısı, tarih vb. değiştirilebilir)
+- [x] **Silme (DELETE):** Rezervasyonlar tablosunda `Sil` → onay sayfası → `ReservationsController.Delete`
+
+### Canlı gösterim
+
+1. `dotnet run` ile uygulamayı açın.
+2. `ahenk.db` dosyasını [DB Browser for SQLite](https://sqlitebrowser.org/) ile açıp `Reservations` tablosunu gösterin (VS Code'da "SQLite Viewer" eklentisi de kullanılabilir).
+3. Sitede bir rezervasyon ekleyin / düzenleyin / silin, ardından DB Browser'da tabloyu yenileyin (F5) — değişiklik anında görünür.
 
 ## MVC yapısı
 
@@ -35,7 +48,7 @@
 |---|---|
 | `HomeController` | `Index`, `About` |
 | `MenuController` | `Index`, `Details` |
-| `ReservationsController` | `Index`, `Create`, `Success` |
+| `ReservationsController` | `Index`, `Create`, `Success`, `Edit`, `Delete` |
 
 ## Çalıştırma
 
