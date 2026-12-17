@@ -7,23 +7,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-// SQLite veritabanı: proje klasöründeki ahenk.db dosyası
-var dbPath = Path.Combine(builder.Environment.ContentRootPath, "ahenk.db");
-builder.Services.AddDbContext<AhenkDbContext>(options => options.UseSqlite($"Data Source={dbPath}"));
+// PostgreSQL veritabanı. Veritabanı database/kur.sql ile kurulur; uygulama
+// yalnızca yetkileri kısıtlı "ahenk_uygulama" kullanıcısıyla bağlanır.
+var connectionString = builder.Configuration.GetConnectionString("Ahenk")
+    ?? throw new InvalidOperationException("appsettings.json içinde 'ConnectionStrings:Ahenk' bulunamadı.");
+builder.Services.AddDbContext<AhenkDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<ReservationStore>();
+builder.Services.AddScoped<MenuStore>();
+builder.Services.AddScoped<ReportStore>();
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, ".keys")))
     .SetApplicationName("RestaurantReservationSystem");
 
 var app = builder.Build();
-
-// Veritabanı yoksa tabloları oluştur ve örnek kayıtları ekle
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AhenkDbContext>();
-    db.Database.EnsureCreated();
-    AhenkDbContext.Seed(db);
-}
 
 if (!app.Environment.IsDevelopment())
 {

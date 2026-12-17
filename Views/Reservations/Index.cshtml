@@ -27,7 +27,7 @@
                         <td><strong>@reservation.CustomerName</strong><small>@reservation.Phone</small></td>
                         <td>@reservation.ReservationDate.ToString("dd MMMM yyyy, HH:mm", new System.Globalization.CultureInfo("tr-TR"))</td>
                         <td>@reservation.GuestCount kişi</td>
-                        <td>@reservation.SeatingArea @if (reservation.IsSpecialOccasion) { <span class="badge">Özel gün</span> } @if (!string.IsNullOrWhiteSpace(reservation.Note)) { <small class="table-cell-note">@reservation.Note</small> }</td>
+                        <td>@reservation.SeatingArea @if (reservation.TableNumber is not null) { <small>Masa @reservation.TableNumber</small> } @if (reservation.IsSpecialOccasion) { <span class="badge">Özel gün</span> } @if (!string.IsNullOrWhiteSpace(reservation.Note)) { <small class="table-cell-note">@reservation.Note</small> }</td>
                         <td><span class="status @(reservation.Status switch { "Onaylandı" => "confirmed", "İptal Edildi" => "cancelled", _ => "pending" })">@reservation.Status</span></td>
                         <td class="row-actions">
                             <a asp-action="Edit" asp-route-id="@reservation.Id">Düzenle</a>
@@ -42,5 +42,5 @@
             </tbody>
         </table>
     </div>
-    <p class="muted table-note">Ekleme, düzenleme ve silme işlemleri Entity Framework Core ile doğrudan SQLite veritabanına (ahenk.db) yazılır; uygulama kapansa da veriler korunur.</p>
+    <p class="muted table-note">Liste PostgreSQL'deki v_rezervasyon_liste view'ından okunur. Ekleme, düzenleme ve silme işlemleri stored procedure'lerle yapılır; masa veritabanı tarafından otomatik atanır.</p>
 </section>
