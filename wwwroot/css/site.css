@@ -304,3 +304,9 @@ em { color: #d2af79; font-weight: 600; }
     .tasting-grid { grid-template-columns: 1fr; }
     .tasting-course { min-height: auto; }
 }
+
+/* Raporlar sayfası */
+.report-section + .report-section { padding-top: 0; }
+.occupancy-bar { width: 140px; height: 8px; margin-bottom: 6px; background: var(--line); }
+.occupancy-bar span { display: block; height: 100%; background: var(--forest); }
+.reservation-table td.masked { font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: .04em; }

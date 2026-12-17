@@ -38,6 +38,14 @@ public class Reservation
     [Display(Name = "Durum")]
     public string Status { get; set; } = "Bekliyor";
 
+    // Veritabanının atadığı masa (stored procedure seçer; formdan girilmez)
+    [Display(Name = "Masa")]
+    public string? TableNumber { get; set; }
+
+    // Ön sipariş toplamı: fn_rezervasyon_tutari() ile hesaplanır
+    [Display(Name = "Ön Sipariş")]
+    public decimal PreOrderTotal { get; set; }
+
     public static readonly IReadOnlyList<string> SeatingAreas = new[] { "Salon", "Teras", "Şef Masası", "Özel Oda" };
 
     public static readonly IReadOnlyList<string> Statuses = new[] { "Bekliyor", "Onaylandı", "İptal Edildi" };

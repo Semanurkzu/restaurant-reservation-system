@@ -47,9 +47,18 @@ public class ReservationsController : Controller
             return View(reservation);
         }
 
-        var saved = _store.Add(reservation);
-        TempData["NewReservationId"] = saved.Id;
-        return RedirectToAction(nameof(Success), new { id = saved.Id });
+        try
+        {
+            // sp_rezervasyon_olustur: müşteriyi kaydeder, uygun masayı seçer
+            var newId = _store.Add(reservation);
+            TempData["NewReservationId"] = newId;
+            return RedirectToAction(nameof(Success), new { id = newId });
+        }
+        catch (ReservationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(reservation);
+        }
     }
 
     public IActionResult Success(int id)
@@ -91,9 +100,20 @@ public class ReservationsController : Controller
             return View(reservation);
         }
 
-        if (!_store.Update(reservation))
+        if (_store.Find(id) is null)
         {
             return NotFound();
+        }
+
+        try
+        {
+            // sp_rezervasyon_guncelle: gerekirse yeni masa atar
+            _store.Update(reservation);
+        }
+        catch (ReservationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(reservation);
         }
 
         TempData["Message"] = $"{reservation.CustomerName} adlı rezervasyon güncellendi.";
@@ -115,9 +135,19 @@ public class ReservationsController : Controller
     public IActionResult DeleteConfirmed(int id)
     {
         var reservation = _store.Find(id);
-        if (reservation is null || !_store.Delete(id))
+        if (reservation is null)
         {
             return NotFound();
+        }
+
+        try
+        {
+            _store.Delete(id);
+        }
+        catch (ReservationException ex)
+        {
+            TempData["Message"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
 
         TempData["Message"] = $"{reservation.CustomerName} adlı rezervasyon silindi.";

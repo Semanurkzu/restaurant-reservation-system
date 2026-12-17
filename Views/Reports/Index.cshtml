@@ -1,0 +1,106 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<section class="page-hero compact reservation-hero">
+    <div class="container page-hero-row">
+        <div>
+            <span class="eyebrow">Yönetim</span>
+            <h1>Raporlar</h1>
+            <p>Tablolar doğrudan PostgreSQL view'larından okunur. Müşteri bilgileri maskelenmiş olarak gelir.</p>
+        </div>
+        <a class="button button-light" asp-controller="Reservations" asp-action="Index">Rezervasyonlar</a>
+    </div>
+</section>
+
+<section class="section container report-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">v_gunluk_doluluk</span><h2>Günlük doluluk</h2></div>
+        <p>Gün ve oturma alanı bazında misafir sayısının alan kapasitesine oranı. İptal edilen rezervasyonlar sayılmaz.</p>
+    </div>
+    <div class="table-wrap">
+        <table class="reservation-table">
+            <thead><tr><th>Tarih</th><th>Alan</th><th>Rezervasyon</th><th>Misafir / Kapasite</th><th>Doluluk</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Occupancy)
+                {
+                    var percent = row.OccupancyPercent ?? 0;
+                    <tr>
+                        <td>@row.Date.ToString("dd MMMM yyyy, dddd", tr)</td>
+                        <td>@row.Area</td>
+                        <td>@row.ReservationCount</td>
+                        <td>@row.GuestCount / @row.Capacity</td>
+                        <td>
+                            <div class="occupancy-bar" title="%@percent.ToString("0.#", tr)">
+                                <span style="width:@(Math.Min(percent, 100).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                            </div>
+                            <small>%@percent.ToString("0.#", tr)</small>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Occupancy.Count == 0)
+                {
+                    <tr><td colspan="5" class="muted">Henüz veri yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section container report-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">v_populer_yemekler</span><h2>En çok ön sipariş alan yemekler</h2></div>
+        <p>Rezervasyonla birlikte önceden sipariş edilen yemeklerin adet ve tutara göre sıralaması.</p>
+    </div>
+    <div class="table-wrap">
+        <table class="reservation-table">
+            <thead><tr><th>Sıra</th><th>Yemek</th><th>Kategori</th><th>Adet</th><th>Rezervasyon</th><th>Tutar</th></tr></thead>
+            <tbody>
+                @foreach (var dish in Model.PopularDishes)
+                {
+                    <tr>
+                        <td class="row-id">@dish.Rank</td>
+                        <td><a asp-controller="Menu" asp-action="Details" asp-route-id="@dish.MenuId"><strong>@dish.Name</strong></a></td>
+                        <td>@dish.Category</td>
+                        <td>@dish.TotalQuantity</td>
+                        <td>@dish.ReservationCount</td>
+                        <td>@dish.TotalRevenue.ToString("C0", tr)</td>
+                    </tr>
+                }
+                @if (Model.PopularDishes.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">Henüz ön sipariş yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section container report-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">v_musteri_ozeti_maskeli</span><h2>Müşteri özeti</h2></div>
+        <p>Kişisel veriler veritabanında maskelenir (fn_telefon_maskele, fn_eposta_maskele); açık hali bu sayfaya hiç gelmez.</p>
+    </div>
+    <div class="table-wrap">
+        <table class="reservation-table">
+            <thead><tr><th>#</th><th>Müşteri</th><th>Telefon</th><th>E-posta</th><th>Rezervasyon</th><th>İptal</th><th>Son ziyaret</th><th>Ön sipariş</th></tr></thead>
+            <tbody>
+                @foreach (var customer in Model.Customers)
+                {
+                    <tr>
+                        <td class="row-id">@customer.CustomerId</td>
+                        <td><strong>@customer.Name</strong></td>
+                        <td class="masked">@customer.Phone</td>
+                        <td class="masked">@(customer.Email ?? "—")</td>
+                        <td>@customer.ReservationCount</td>
+                        <td>@customer.CancelledCount</td>
+                        <td>@(customer.LastReservation?.ToString("dd.MM.yyyy", tr) ?? "—")</td>
+                        <td>@customer.TotalPreOrder.ToString("C0", tr)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
