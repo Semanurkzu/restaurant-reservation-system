@@ -2,9 +2,12 @@ name: .NET Build
 
 on:
   push:
-    branches: [ main, proje-teslim ]
+    branches: [ ekran-gecici ]
   pull_request:
     branches: [ main ]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -53,3 +56,8 @@ jobs:
           name: ekran-goruntuleri
           path: test-ekranlari
           retention-days: 7
+      - name: Görüntüleri dala yaz
+        run: |
+          mkdir -p docs/ekranlar && cp test-ekranlari/*.png docs/ekranlar/
+          git config user.name github-actions; git config user.email actions@github.com
+          git add docs/ekranlar && git commit -qm "ekranlar" && git push origin HEAD:ekran-gecici
