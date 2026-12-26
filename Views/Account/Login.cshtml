@@ -1,0 +1,32 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Personel Girişi";
+}
+
+<section class="form-section">
+    <div class="container form-grid">
+        <div class="form-intro">
+            <span class="eyebrow">Yönetim</span>
+            <h1>Personel girişi</h1>
+            <p>Rezervasyon listesi ve raporlar yalnızca restoran çalışanlarına açıktır. Masa ayırtmak için giriş yapmanız gerekmez.</p>
+        </div>
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { @class = "reservation-form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ReturnUrl)
+            @Html.ValidationSummary(true, "", new { @class = "validation-summary" })
+
+            <div class="field full">
+                @Html.LabelFor(m => m.UserName)
+                @Html.TextBoxFor(m => m.UserName, new { autocomplete = "username", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.UserName)
+            </div>
+            <div class="field full">
+                @Html.LabelFor(m => m.Password)
+                @Html.PasswordFor(m => m.Password, new { autocomplete = "current-password" })
+                @Html.ValidationMessageFor(m => m.Password)
+            </div>
+            <button class="button full" type="submit">Giriş Yap</button>
+        }
+    </div>
+</section>

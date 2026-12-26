@@ -149,7 +149,12 @@ JOIN musteriler mu   ON mu.telefon = v.telefon
 JOIN rezervasyonlar r ON r.musteri_id = mu.musteri_id AND r.baslangic::date = CURRENT_DATE + v.gun
 JOIN menu_ogeleri mo ON mo.menu_id = v.menu_id;
 
+-- Site kullanıcıları. Şifreler ders projesi için örnektir.
+INSERT INTO kullanicilar (kullanici_adi, sifre_ozeti, ad_soyad, rol) VALUES
+    ('yonetici', public.crypt('Ahenk.2026', public.gen_salt('bf')),    'AHENK Yöneticisi', 'yonetici'),
+    ('personel', public.crypt('Personel.2026', public.gen_salt('bf')), 'Salon Personeli',  'personel');
+
 ANALYZE musteriler, kategoriler, sefler, menu_ogeleri, oturma_alanlari, masalar,
-        rezervasyon_durumlari, rezervasyonlar, rezervasyon_on_siparisleri;
+        rezervasyon_durumlari, rezervasyonlar, rezervasyon_on_siparisleri, kullanicilar;
 
 RESET ROLE;

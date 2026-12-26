@@ -6,7 +6,7 @@
 -- raporlardaki sık sorguları hızlandırmak için eklendi.
 -- EXCLUDE kısıtı da (masa_id, tsrange) üzerinde bir GiST indeksi oluşturur;
 -- masa uygunluk kontrolü (fn_masa_musait_mi) bu indeksi kullanır.
--- Ölçümler için bkz. 07_performans_testi.sql
+-- Ölçümler için bkz. 08_performans_testi.sql
 -- =====================================================================
 
 SET ROLE ahenk_admin;

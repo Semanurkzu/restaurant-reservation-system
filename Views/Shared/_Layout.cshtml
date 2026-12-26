@@ -24,9 +24,22 @@
             <div class="nav-links" id="primary-navigation">
                 <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                 <a asp-controller="Menu" asp-action="Index">Menü</a>
-                <a asp-controller="Reservations" asp-action="Index">Rezervasyonlar</a>
-                <a asp-controller="Reports" asp-action="Index">Raporlar</a>
                 <a asp-controller="Home" asp-action="About">Hakkımızda</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Reservations" asp-action="Index">Rezervasyonlar</a>
+                    @if (User.IsInRole(Roles.Manager))
+                    {
+                        <a asp-controller="Reports" asp-action="Index">Raporlar</a>
+                    }
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="nav-form">
+                        <button type="submit" title="@User.Identity.Name">Çıkış</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Personel Girişi</a>
+                }
                 <a class="button button-small" asp-controller="Reservations" asp-action="Create">Masa Ayır</a>
             </div>
         </nav>

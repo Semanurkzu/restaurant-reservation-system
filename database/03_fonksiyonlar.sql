@@ -6,6 +6,7 @@
 --   fn_masa_musait_mi(masa, zaman, haric)  -> boolean
 --   fn_uygun_masa_bul(alan, zaman, kisi, haric) -> masa_id / NULL
 --   fn_rezervasyon_tutari(rezervasyon)     -> ön sipariş toplam tutarı
+--   fn_giris_dogrula(kullanici, sifre)     -> doğruysa kullanıcı satırı
 --
 -- Tablo okuyan fonksiyonlar SECURITY DEFINER'dır: view'lar içinden
 -- çağrıldıklarında, çağıran kullanıcının tablolara doğrudan erişimi
@@ -106,6 +107,24 @@ AS $$
     SELECT COALESCE(SUM(o.adet * o.birim_fiyat), 0)::NUMERIC(12,2)
     FROM rezervasyon_on_siparisleri o
     WHERE o.rezervasyon_id = p_rezervasyon_id;
+$$;
+
+-- ---------------------------------------------------------------------
+-- Site girişi: kullanıcı adı ve şifre doğruysa kullanıcının bilgilerini,
+-- yanlışsa boş sonuç döndürür. Şifre özeti veritabanından dışarı çıkmaz;
+-- ahenk_uygulama kullanıcısı "kullanicilar" tablosunu göremez.
+-- ---------------------------------------------------------------------
+CREATE FUNCTION fn_giris_dogrula(p_kullanici_adi TEXT, p_sifre TEXT)
+RETURNS TABLE (kullanici_adi TEXT, ad_soyad TEXT, rol TEXT)
+LANGUAGE sql STABLE
+SECURITY DEFINER
+SET search_path = ahenk, pg_temp
+AS $$
+    SELECT k.kullanici_adi, k.ad_soyad, k.rol
+    FROM kullanicilar k
+    WHERE k.kullanici_adi = lower(btrim(p_kullanici_adi))
+      AND k.aktif
+      AND k.sifre_ozeti = public.crypt(p_sifre, k.sifre_ozeti);
 $$;
 
 RESET ROLE;

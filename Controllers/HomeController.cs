@@ -6,8 +6,6 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        ViewData["TonightTableCount"] = 8;
-        ViewData["MenuItemCount"] = 12;
         return View();
     }
 
@@ -18,6 +16,6 @@ public class HomeController : Controller
 
     public IActionResult Error()
     {
-        return View("Index");
+        return View();
     }
 }
