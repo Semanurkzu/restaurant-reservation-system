@@ -3,7 +3,8 @@
 --
 -- Uygulamanın kullandıkları:
 --   v_rezervasyon_liste        : Rezervasyonlar sayfası, düzenle/sil formları
---   v_yaklasan_rezervasyonlar  : Ana sayfadaki "Yaklaşan masalar" bileşeni
+--   v_yaklasan_rezervasyonlar  : "Yaklaşan masalar" bileşeni (giriş yapan personel)
+--   v_yaklasan_maskeli         : Aynı bileşen, ziyaretçiler için maskeli
 --   v_menu_detay               : Menü ve menü detay sayfaları
 -- Raporlar sayfası (ve ahenk_raporcu kullanıcısı) için:
 --   v_gunluk_doluluk           : Gün ve alan bazında doluluk oranı
@@ -137,5 +138,24 @@ SELECT l.rezervasyon_id,
        l.durum,
        l.on_siparis_tutari
 FROM v_rezervasyon_liste l;
+
+-- ---------------------------------------------------------------------
+-- 8. Yaklaşan rezervasyonlar - MASKELİ (siteye giriş yapmamış ziyaretçiler)
+--    Sütunlar v_yaklasan_rezervasyonlar ile aynıdır; ad ve telefon
+--    maskelenir, özel not ve sipariş tutarı hiç gönderilmez.
+-- ---------------------------------------------------------------------
+CREATE VIEW v_yaklasan_maskeli AS
+SELECT y.rezervasyon_id,
+       left(y.ad_soyad, 1) || '***'   AS ad_soyad,
+       fn_telefon_maskele(y.telefon)  AS telefon,
+       y.baslangic,
+       y.kisi_sayisi,
+       y.alan,
+       y.masa_no,
+       y.ozel_gun,
+       NULL::VARCHAR(250)             AS ozel_not,
+       y.durum,
+       0::NUMERIC(12,2)               AS on_siparis_tutari
+FROM v_yaklasan_rezervasyonlar y;
 
 RESET ROLE;

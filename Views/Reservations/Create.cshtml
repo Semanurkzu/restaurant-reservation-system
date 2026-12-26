@@ -11,7 +11,7 @@
             <span class="eyebrow">Sofranız hazır</span>
             <h1>Masa ayırtın</h1>
             <p>Tarih ve kişi bilgilerinizi bırakın; rezervasyon talebinizi hemen oluşturalım.</p>
-            <div class="contact-card"><span>Akşam servisi</span><strong>18.00 - 00.00</strong><span>Rezervasyon hattı</span><strong>+90 555 000 00 00</strong></div>
+            <div class="contact-card"><span>Rezervasyon saatleri</span><strong>12.00 - 23.00</strong><span>Rezervasyon hattı</span><strong>+90 555 000 00 00</strong></div>
             @await Component.InvokeAsync("UpcomingReservations", new { count = 2, title = "Sıradaki masalar" })
         </div>
         @using (Html.BeginForm("Create", "Reservations", FormMethod.Post, new { @class = "reservation-form" }))
@@ -54,7 +54,7 @@
                 @Html.ValidationMessageFor(m => m.Note)
             </div>
             <button class="button full" type="submit">Rezervasyon Talebi Oluştur</button>
-            <small class="form-hint">Talebiniz “Bekliyor” durumunda kaydedilir ve rezervasyon listesinde hemen görünür.</small>
+            <small class="form-hint">Talebiniz “Bekliyor” durumunda kaydedilir ve restoran ekibinin listesinde hemen görünür.</small>
         }
     </div>
 </section>

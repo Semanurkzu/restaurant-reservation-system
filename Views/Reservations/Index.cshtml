@@ -31,7 +31,10 @@
                         <td><span class="status @(reservation.Status switch { "Onaylandı" => "confirmed", "İptal Edildi" => "cancelled", _ => "pending" })">@reservation.Status</span></td>
                         <td class="row-actions">
                             <a asp-action="Edit" asp-route-id="@reservation.Id">Düzenle</a>
-                            <a class="danger" asp-action="Delete" asp-route-id="@reservation.Id">Sil</a>
+                            @if (User.IsInRole(Roles.Manager))
+                            {
+                                <a class="danger" asp-action="Delete" asp-route-id="@reservation.Id">Sil</a>
+                            }
                         </td>
                     </tr>
                 }

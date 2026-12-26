@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantReservationSystem.Models;
 using RestaurantReservationSystem.Services;
 
 namespace RestaurantReservationSystem.Controllers;
 
+// Yetkiler: masa ayırma herkese açık; liste ve düzenleme personele,
+// silme yalnızca yöneticiye açıktır.
 public class ReservationsController : Controller
 {
     private readonly ReservationStore _store;
@@ -13,6 +16,7 @@ public class ReservationsController : Controller
         _store = store;
     }
 
+    [Authorize(Roles = Roles.ManagerOrStaff)]
     public IActionResult Index()
     {
         return View(_store.GetAll());
@@ -63,12 +67,16 @@ public class ReservationsController : Controller
 
     public IActionResult Success(int id)
     {
-        var reservation = _store.Find(id);
-        return reservation is null ? RedirectToAction(nameof(Index)) : View(reservation);
+        // Adresteki numarayı değiştirerek başkasının rezervasyonu görülemesin:
+        // sayfa yalnızca kaydı az önce oluşturan kişiye ve personele açılır.
+        var isOwner = TempData.Peek("NewReservationId") is int newId && newId == id;
+        var reservation = isOwner || User.Identity?.IsAuthenticated == true ? _store.Find(id) : null;
+        return reservation is null ? RedirectToAction(nameof(Create)) : View(reservation);
     }
 
     // GÜNCELLEME: mevcut kaydı formda göster
     [HttpGet]
+    [Authorize(Roles = Roles.ManagerOrStaff)]
     public IActionResult Edit(int id)
     {
         var reservation = _store.Find(id);
@@ -78,6 +86,7 @@ public class ReservationsController : Controller
     // GÜNCELLEME: değişiklikleri veritabanına yaz (UPDATE)
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roles.ManagerOrStaff)]
     public IActionResult Edit(int id, Reservation reservation)
     {
         if (id != reservation.Id)
@@ -123,6 +132,7 @@ public class ReservationsController : Controller
 
     // SİLME: onay sayfası
     [HttpGet]
+    [Authorize(Roles = Roles.Manager)]
     public IActionResult Delete(int id)
     {
         var reservation = _store.Find(id);
@@ -132,6 +142,7 @@ public class ReservationsController : Controller
     // SİLME: kaydı veritabanından kaldır (DELETE)
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roles.Manager)]
     public IActionResult DeleteConfirmed(int id)
     {
         var reservation = _store.Find(id);

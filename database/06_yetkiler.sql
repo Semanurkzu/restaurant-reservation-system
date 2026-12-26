@@ -11,6 +11,11 @@
 --     - Kişisel verilere (ad, telefon, e-posta) yalnızca MASKELİ
 --       view'lar üzerinden ulaşır; v_rezervasyon_liste'yi göremez.
 --
+--   Sitedeki kullanıcılar (kullanicilar tablosu, fn_giris_dogrula)
+--     - ziyaretçi : menü, masa ayırma; başkalarının bilgisi maskeli
+--     - personel  : + rezervasyon listesi ve düzenleme
+--     - yonetici  : + silme ve raporlar
+--
 -- Deneme (psql):
 --   SET ROLE ahenk_raporcu;
 --   SELECT * FROM ahenk.musteriler;              -- HATA: permission denied
@@ -36,6 +41,7 @@ GRANT USAGE ON SCHEMA ahenk TO ahenk_uygulama, ahenk_raporcu;
 GRANT SELECT ON
     v_rezervasyon_liste,
     v_yaklasan_rezervasyonlar,
+    v_yaklasan_maskeli,
     v_menu_detay,
     v_gunluk_doluluk,
     v_populer_yemekler,
@@ -57,7 +63,8 @@ GRANT EXECUTE ON FUNCTION
     fn_telefon_maskele(TEXT),
     fn_eposta_maskele(TEXT),
     fn_masa_musait_mi(SMALLINT, TIMESTAMP, INTEGER),
-    fn_uygun_masa_bul(SMALLINT, TIMESTAMP, SMALLINT, INTEGER)
+    fn_uygun_masa_bul(SMALLINT, TIMESTAMP, SMALLINT, INTEGER),
+    fn_giris_dogrula(TEXT, TEXT)
 TO ahenk_uygulama;
 
 -- ---------------------------------------------------------------------

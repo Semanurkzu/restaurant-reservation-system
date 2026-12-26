@@ -8,7 +8,7 @@ using RestaurantReservationSystem.Models;
 namespace RestaurantReservationSystem.Services;
 
 // Rezervasyon verisine erişimin tek noktası.
-//  - Okuma: v_rezervasyon_liste ve v_yaklasan_rezervasyonlar view'ları
+//  - Okuma: v_rezervasyon_liste, v_yaklasan_rezervasyonlar ve v_yaklasan_maskeli view'ları
 //  - Yazma: sp_rezervasyon_olustur / sp_rezervasyon_guncelle / sp_rezervasyon_sil
 //    stored procedure'leri (uygulama kullanıcısının tablolara yazma yetkisi yoktur)
 public class ReservationStore
@@ -27,10 +27,14 @@ public class ReservationStore
             .ToList();
     }
 
-    public IReadOnlyList<Reservation> GetUpcoming(int count)
+    // Ziyaretçiye maskeli view, giriş yapmış personele açık view okunur.
+    public IReadOnlyList<Reservation> GetUpcoming(int count, bool masked)
     {
-        return _db.Reservations
-            .FromSqlRaw("SELECT * FROM ahenk.v_yaklasan_rezervasyonlar")
+        var upcoming = masked
+            ? _db.Reservations.FromSqlRaw("SELECT * FROM ahenk.v_yaklasan_maskeli")
+            : _db.Reservations.FromSqlRaw("SELECT * FROM ahenk.v_yaklasan_rezervasyonlar");
+
+        return upcoming
             .AsNoTracking()
             .OrderBy(reservation => reservation.ReservationDate)
             .Take(count)

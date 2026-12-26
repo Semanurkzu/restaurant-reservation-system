@@ -1,10 +1,10 @@
 -- =====================================================================
 -- AHENK - 01: Şema, tablolar, anahtarlar ve kısıtlar
 --
--- 10 varlık (tablo):
+-- 11 varlık (tablo):
 --   musteriler, kategoriler, sefler, menu_ogeleri, oturma_alanlari,
 --   masalar, rezervasyon_durumlari, rezervasyonlar,
---   rezervasyon_on_siparisleri, rezervasyon_gecmisi
+--   rezervasyon_on_siparisleri, rezervasyon_gecmisi, kullanicilar
 --
 -- Normalizasyon: Eski SQLite sürümünde tek bir "Reservations" tablosu
 -- vardı ve müşteri adı/telefonu, oturma alanı ve durum her satırda
@@ -20,6 +20,7 @@
 -- =====================================================================
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;   -- EXCLUDE kısıtı için
+CREATE EXTENSION IF NOT EXISTS pgcrypto;     -- şifre özetleri (bcrypt) için
 
 CREATE SCHEMA ahenk AUTHORIZATION ahenk_admin;
 SET ROLE ahenk_admin;
@@ -199,6 +200,25 @@ CREATE TABLE rezervasyon_gecmisi (
 
     CONSTRAINT pk_rezervasyon_gecmisi PRIMARY KEY (gecmis_id),
     CONSTRAINT ck_gecmis_islem CHECK (islem IN ('EKLEME', 'GUNCELLEME', 'SILME'))
+);
+
+-- ---------------------------------------------------------------------
+-- 11. KULLANICILAR (siteye giriş yapan restoran çalışanları)
+--     Şifrenin kendisi hiçbir yerde tutulmaz; yalnızca bcrypt özeti saklanır.
+-- ---------------------------------------------------------------------
+CREATE TABLE kullanicilar (
+    kullanici_id   INTEGER GENERATED ALWAYS AS IDENTITY,
+    kullanici_adi  VARCHAR(30) NOT NULL,
+    sifre_ozeti    VARCHAR(72) NOT NULL,
+    ad_soyad       VARCHAR(80) NOT NULL,
+    rol            VARCHAR(10) NOT NULL DEFAULT 'personel',
+    aktif          BOOLEAN     NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT pk_kullanicilar PRIMARY KEY (kullanici_id),
+    CONSTRAINT uq_kullanicilar_adi UNIQUE (kullanici_adi),
+    CONSTRAINT ck_kullanicilar_adi CHECK (kullanici_adi ~ '^[a-z0-9_.]{3,30}$'),
+    CONSTRAINT ck_kullanicilar_ozet CHECK (sifre_ozeti LIKE '$2a$%'),
+    CONSTRAINT ck_kullanicilar_rol CHECK (rol IN ('yonetici', 'personel'))
 );
 
 -- ---------------------------------------------------------------------

@@ -17,6 +17,7 @@ public class UpcomingReservationsViewComponent : ViewComponent
     public IViewComponentResult Invoke(int count = 3, string title = "Yaklaşan masalar")
     {
         ViewData["WidgetTitle"] = title;
-        return View(_store.GetUpcoming(count));
+        var isStaff = User.Identity?.IsAuthenticated == true;
+        return View(_store.GetUpcoming(count, masked: !isStaff));
     }
 }

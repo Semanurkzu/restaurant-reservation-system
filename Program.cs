@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservationSystem.Data;
@@ -15,6 +16,16 @@ builder.Services.AddDbContext<AhenkDbContext>(options => options.UseNpgsql(conne
 builder.Services.AddScoped<ReservationStore>();
 builder.Services.AddScoped<MenuStore>();
 builder.Services.AddScoped<ReportStore>();
+builder.Services.AddScoped<UserStore>();
+
+// Personel girişi (çerez tabanlı). Roller: yonetici, personel
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/Denied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    });
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, ".keys")))
     .SetApplicationName("RestaurantReservationSystem");
@@ -30,11 +41,11 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-
 
 app.Run();

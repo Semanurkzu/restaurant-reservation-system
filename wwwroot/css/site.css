@@ -310,3 +310,8 @@ em { color: #d2af79; font-weight: 600; }
 .occupancy-bar { width: 140px; height: 8px; margin-bottom: 6px; background: var(--line); }
 .occupancy-bar span { display: block; height: 100%; background: var(--forest); }
 .reservation-table td.masked { font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: .04em; }
+
+/* Menüdeki çıkış düğmesi (form olduğu için bağlantı gibi görünmesi sağlanır) */
+.nav-form { margin: 0; }
+.nav-form button { padding: 8px 0; border: 0; color: inherit; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.nav-form button:hover { text-decoration: underline; text-underline-offset: 6px; }
