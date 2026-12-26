@@ -177,7 +177,7 @@ em { color: #d2af79; font-weight: 600; }
 .reservation-table { width: 100%; min-width: 720px; border-collapse: collapse; }
 .reservation-table th { padding: 17px 20px; border-bottom: 1px solid var(--ink); text-align: left; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
 .reservation-table td { padding: 22px 20px; border-bottom: 1px solid var(--line); }
-.reservation-table td:first-child { display: grid; }
+.reservation-table td strong + small { display: block; margin-top: 3px; }
 .reservation-table small { color: var(--muted); }
 .status { display: inline-flex; padding: 6px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; }
 .status.confirmed { color: #2e6643; background: #e3f1e7; }
@@ -315,3 +315,8 @@ em { color: #d2af79; font-weight: 600; }
 .nav-form { margin: 0; }
 .nav-form button { padding: 8px 0; border: 0; color: inherit; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .nav-form button:hover { text-decoration: underline; text-underline-offset: 6px; }
+
+/* Veritabanından gelen iş kuralı hatası (dolu masa, saat dışı...) */
+.validation-summary ul { margin: 0; padding: 0; list-style: none; }
+.validation-summary-errors { padding: 14px 18px; font-size: 14px; font-weight: 600; background: #f6e0e0; }
+.validation-summary-valid { display: none; }

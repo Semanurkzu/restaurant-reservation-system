@@ -120,10 +120,10 @@ with sync_playwright() as p:
     ok("raporlar açılıyor", "0532 *** ** 33" in admin.inner_text("main"))
     ok("raporlarda açık telefon yok", "0532 111 22 33" not in admin.inner_text("main"))
     for i, name in enumerate(["rapor-doluluk", "rapor-populer", "rapor-musteri"]):
-        admin.locator(".report-section").nth(i).evaluate("e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY)")
+        admin.locator(".report-section").nth(i).evaluate("e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 60)")
         shot(admin, name)
     admin.goto(SITE + "/Reservations")
-    admin.locator(".reservation-table").evaluate("e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 40)")
+    admin.locator(".reservation-table").evaluate("e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150)")
     shot(admin, "liste")
 
     # --- DELETE ---
