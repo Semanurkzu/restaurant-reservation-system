@@ -12,6 +12,8 @@
 \ir 00_veritabani_ve_roller.sql
 
 \connect ahenk
+-- \connect istemci kodlamasını sıfırlar; Türkçe Windows'ta (WIN1254) yeniden ayarlanmalı
+\encoding UTF8
 
 \echo '>> 01 Tablolar, anahtarlar, kısıtlar, tetikleyiciler'
 \ir 01_tablolar.sql

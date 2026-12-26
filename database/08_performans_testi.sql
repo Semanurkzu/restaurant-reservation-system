@@ -11,6 +11,7 @@
 --    "Execution Time" farkını ekran görüntüsü olarak sunumda kullanın.
 -- =====================================================================
 
+\encoding UTF8
 SET search_path = ahenk, public;
 \timing on
 
