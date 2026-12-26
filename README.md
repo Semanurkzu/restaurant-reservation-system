@@ -12,7 +12,7 @@
 
 - [x] En az 3 Controller
 - [x] Her Controller için en az 2 View
-- [x] Toplam 7 View
+- [x] İlk hafta için en az 6 View
 - [x] Responsive özel CSS tasarımı
 - [x] Razor ile dinamik menü kartları ve rezervasyon tablosu
 - [x] Model doğrulamalı rezervasyon formu

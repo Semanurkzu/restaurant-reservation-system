@@ -2,7 +2,7 @@ name: .NET Build
 
 on:
   push:
-    branches: [ main, proje-teslim ]
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
