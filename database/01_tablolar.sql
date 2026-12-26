@@ -228,7 +228,9 @@ CREATE TABLE kullanicilar (
 -- masa_mesgul sütununu durum tablosundan doldurur (EXCLUDE kısıtı
 -- başka tabloya bakamadığı için bu bilgi satırda tutulur).
 CREATE FUNCTION trg_rez_masa_mesgul() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql
+SET search_path = ahenk, pg_temp   -- pgAdmin'den elle yapılan işlemlerde de çalışsın
+AS $$
 BEGIN
     SELECT d.aktif_mi INTO NEW.masa_mesgul
     FROM rezervasyon_durumlari d
@@ -243,7 +245,9 @@ CREATE TRIGGER tg_rez_masa_mesgul
 
 -- Her ekleme / durum değişikliği / silme işlemini geçmiş tablosuna yazar.
 CREATE FUNCTION trg_rez_gecmis() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql
+SET search_path = ahenk, pg_temp   -- pgAdmin'den elle yapılan işlemlerde de çalışsın
+AS $$
 BEGIN
     IF TG_OP = 'INSERT' THEN
         INSERT INTO rezervasyon_gecmisi (rezervasyon_id, islem, yeni_durum)
